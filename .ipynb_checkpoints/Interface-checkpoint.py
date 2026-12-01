@@ -199,7 +199,7 @@ def status_lines(state, stale):
     return lines
 
 # TO BE EXPLAINED
-def draw_camera(frame, state, H_inv, stale):
+def draw_camera(frame, state, H_inv, stale, actual_path=None):
     # Calibrated area
     area = project_points(MAP_CORNERS, H_inv).astype(np.int32)
     cv2.polylines(frame, [area], True, (255, 255, 0), 2)
@@ -219,9 +219,28 @@ def draw_camera(frame, state, H_inv, stale):
         cv2.arrowedLine(frame, to_int(thymio), to_int(head), color, 2, tipLength=0.3)
         cv2.circle(frame, to_int(thymio), 8, color, -1)
 
+    # Draw the planned path (A*)
     if state["path"] is not None:
         path = project_points(state["path"], H_inv).astype(np.int32)
         cv2.polylines(frame, [path], False, (0, 255, 255), 2)
+    
+    # Draw the actual path followed by the Thymio
+    if actual_path is not None and len(actual_path) > 1:
+    
+        actual_points = project_points(actual_path, H_inv).astype(np.int32)
+    
+        # Connect consecutive positions
+        cv2.polylines(
+            frame,
+            [actual_points],
+            False,
+            (255, 0, 0),
+            2
+        )
+    
+        # Display the detected positions
+        for point in actual_points:
+            cv2.circle(frame, tuple(point), 2, (255, 0, 0), -1)
 
     for i, (text, color) in enumerate(status_lines(state, stale)):
         cv2.putText(frame, text, (10, 30 + 30 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
@@ -296,6 +315,9 @@ def run_interface():
                 last_pose = None      # last detected (x, y, theta), initially defined as None
                 last_snapshot = 0.0
 
+                # Stores all detected positions of the Thymio
+                actual_path = []
+
                 # Starts analysing every frame of th camera until final position is reached
                 while True:
                     ret, frame = cap.read()
@@ -317,11 +339,28 @@ def run_interface():
                             state["thymio"], state["theta"] = last_pose[:2], last_pose[2]
                         elif not stale:
                             last_pose = (*state["thymio"], state["theta"])
-                            # standalone test: A* recomputed at every snapshot to display it
-                            state["path"] = plan_path(state["grid"], *state["thymio"], state["goal"])
+                        
+                            # Store the actual position of the Thymio
+                            actual_path.append(state["thymio"])
+                        
+                            # Compute the planned path
+                            state["path"] = plan_path(
+                                state["grid"],
+                                *state["thymio"],
+                                state["goal"]
+                            )
                         rectified = cv2.warpPerspective(frame, H, (MAP_WIDTH, MAP_HEIGHT))
 
-                    cv2.imshow(WINDOW_CAMERA, draw_camera(frame, state, H_inv, state is not None and stale))
+                    cv2.imshow(
+                        WINDOW_CAMERA,
+                        draw_camera(
+                            frame,
+                            state,
+                            H_inv,
+                            state is not None and stale,
+                            actual_path
+                        )
+                    )
                     # Keyboard user command
                     key = cv2.waitKey(1) & 0xFF
                     # If "q" pressed, leaves the run_interface() method
