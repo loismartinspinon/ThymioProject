@@ -21,7 +21,7 @@ import time
 import numpy as np
 import cv2
 
-from Vision import MAP_WIDTH, MAP_HEIGHT, rectify_image, fetch_status_cv
+from Vision import MAP_WIDTH, MAP_HEIGHT, rectify_image, fetch_status_cv, plan_path
 
 
 # =============================================================================
@@ -121,8 +121,9 @@ def calibrate_camera(cap):
 # Elements measures:
 #    Thymio's position: (x,y) in map pixels. Defined as None if fetch_status_cv() failed.
 #    theta: angle of the Thymio in radians (MORE DESCRIPTION NEEDED)
-#    path: defined path with A* method, defined as a list of (x,y) points, None if no path found
-#    next: next position to be aimed, considered as the 1st element of the path array
+#    path: path followed by the robot (A* computed in main.ipynb with plan_path()), list of (x,y) points, None if no path
+#    next: unused (None)
+#    grid, goal: occupancy grid and goal cell (row, col), used by plan_path() in main.ipynb
 #    error: ValueError message given by fetch_status_cv()
 #    obstacles: detected obstacles, list of (cx, cy, x, y, w, h) in map pixels (centre + bounding box)
 #    kalman, nav (optional, set by main.ipynb): camera share in the Kalman correction, "Global" / "Local" navigation
@@ -130,18 +131,15 @@ def calibrate_camera(cap):
 
 def take_snapshot(frame):
     try:
-        x, y, theta, path, obstacles, margin = fetch_status_cv(frame)
+        x, y, theta, grid, goal, obstacles = fetch_status_cv(frame)
     except ValueError as e:
-        return {"thymio": None, "theta": None, "path": None, "next": None,
-                "error": str(e), "obstacles": None, "margin": None}
+        return {"thymio": None, "theta": None, "path": None, "next": None, "error": str(e),
+                "obstacles": None, "grid": None, "goal": None, "margin": None}
 
-    next_position = None
-    if path is not None:
-        path = [(col, row) for row, col in path]
-        next_position = path[1] if len(path) > 1 else path[0]
-
-    return {"thymio": (x, y), "theta": theta, "path": path, "next": next_position,
-            "error": None, "obstacles": obstacles, "margin": margin}
+    # "path" is filled by main.ipynb with the path being followed (A* is no longer computed at every frame)
+    # "margin" = forbidden zone (obstacles + margin + borders) displayed in orange: it is the occupancy grid itself
+    return {"thymio": (x, y), "theta": theta, "path": None, "next": None, "error": None,
+            "obstacles": obstacles, "grid": grid, "goal": goal, "margin": grid}
     
 # =============================================================================
 # Data display
@@ -168,11 +166,13 @@ def status_lines(state, stale):
     # Text lines (text, color) shown on the camera window
     lines = []
     # case of Thymio's position defined
+    """
     if state["thymio"] is not None:
         x, y = state["thymio"]
         lines.append((f"Position: ({x:.1f}, {y:.1f}) px", (0, 255, 0)))
         lines.append((f"Theta: {np.degrees(state['theta']):.1f} deg", (0, 255, 0)))
         lines.append((f"Next position: {state['next']}", (0, 255, 255)))
+    """
     # Kalman: share of the camera vs the odometry in the correction (given by main.ipynb)
     if state.get("kalman") is not None:
         w_pos, w_th = state["kalman"]
@@ -181,8 +181,9 @@ def status_lines(state, stale):
     if state.get("nav") is not None:
         lines.append((f"Navigation: {state['nav']}", (255, 255, 0)))
     # Obstacles detected by the camera (centre in map pixels)
-    for i, o in enumerate(state.get("obstacles") or []):
+    """for i, o in enumerate(state.get("obstacles") or []):
         lines.append((f"Obstacle {i + 1}: ({o[0]:.1f}, {o[1]:.1f}) px", (255, 0, 255)))
+    """
     # TO BE DEFINED
     if stale:
         lines.append(("Last known position (not updated)", (0, 0, 255)))
@@ -313,11 +314,12 @@ def run_interface():
                             state["thymio"], state["theta"] = last_pose[:2], last_pose[2]
                         elif not stale:
                             last_pose = (*state["thymio"], state["theta"])
+                            # standalone test: A* recomputed at every snapshot to display it
+                            state["path"] = plan_path(state["grid"], *state["thymio"], state["goal"])
                         rectified = cv2.warpPerspective(frame, H, (MAP_WIDTH, MAP_HEIGHT))
-                        cv2.imshow(WINDOW_MAP, draw_map(rectified, state, stale))
+                        #cv2.imshow(WINDOW_MAP, draw_map(rectified, state, stale)) #I hidded it juste so it is less messy with the widows open, now only the onter winwos opens
 
                     cv2.imshow(WINDOW_CAMERA, draw_camera(frame, state, H_inv, state is not None and stale))
-
                     # Keyboard user command
                     key = cv2.waitKey(1) & 0xFF
                     # If "q" pressed, leaves the run_interface() method

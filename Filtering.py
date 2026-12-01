@@ -24,10 +24,10 @@ WHEEL_BASE = 0.095 # needs to be calibrated
 
 
 # constants, to tune
-SIGMA_D2 = 1e-3      # variance added per meter driven
-SIGMA_TH2 = 1e-3     # variance added per radian turned
+SIGMA_D2 = 5e-3      # variance added per meter driven
+SIGMA_TH2 = 5e-3     # variance added per radian turned
 Q_MIN = 1e-5         # small floor so P never becomes exactly 0
-R = np.diag([2.5e-5, 2.5e-5, 3e-3])   # camera uncertainty
+R = np.diag([2.5e-5, 2.5e-5, 3e-3])   # camera uncertainty -> 5mm standard deviation in X and Y, and 3.14 degres in theta
 H = np.eye(3)
 
 

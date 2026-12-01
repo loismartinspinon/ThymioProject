@@ -166,11 +166,13 @@ def status_lines(state, stale):
     # Text lines (text, color) shown on the camera window
     lines = []
     # case of Thymio's position defined
+    """
     if state["thymio"] is not None:
         x, y = state["thymio"]
         lines.append((f"Position: ({x:.1f}, {y:.1f}) px", (0, 255, 0)))
         lines.append((f"Theta: {np.degrees(state['theta']):.1f} deg", (0, 255, 0)))
         lines.append((f"Next position: {state['next']}", (0, 255, 255)))
+    """
     # Kalman: share of the camera vs the odometry in the correction (given by main.ipynb)
     if state.get("kalman") is not None:
         w_pos, w_th = state["kalman"]
@@ -179,8 +181,9 @@ def status_lines(state, stale):
     if state.get("nav") is not None:
         lines.append((f"Navigation: {state['nav']}", (255, 255, 0)))
     # Obstacles detected by the camera (centre in map pixels)
-    for i, o in enumerate(state.get("obstacles") or []):
+    """for i, o in enumerate(state.get("obstacles") or []):
         lines.append((f"Obstacle {i + 1}: ({o[0]:.1f}, {o[1]:.1f}) px", (255, 0, 255)))
+    """
     # TO BE DEFINED
     if stale:
         lines.append(("Last known position (not updated)", (0, 0, 255)))
@@ -314,10 +317,9 @@ def run_interface():
                             # standalone test: A* recomputed at every snapshot to display it
                             state["path"] = plan_path(state["grid"], *state["thymio"], state["goal"])
                         rectified = cv2.warpPerspective(frame, H, (MAP_WIDTH, MAP_HEIGHT))
-                        cv2.imshow(WINDOW_MAP, draw_map(rectified, state, stale))
+                        #cv2.imshow(WINDOW_MAP, draw_map(rectified, state, stale)) #I hidded it juste so it is less messy with the widows open, now only the onter winwos opens
 
                     cv2.imshow(WINDOW_CAMERA, draw_camera(frame, state, H_inv, state is not None and stale))
-
                     # Keyboard user command
                     key = cv2.waitKey(1) & 0xFF
                     # If "q" pressed, leaves the run_interface() method
