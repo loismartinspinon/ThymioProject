@@ -29,8 +29,8 @@ from Vision import MAP_WIDTH, MAP_HEIGHT, rectify_image, fetch_status_cv, plan_p
 # =============================================================================
 
 CAMERA_INDEX = 0           # index of the camera given to cv2.VideoCapture TO CHANGE IF 2 THERE IS AN INBUILT CAMERA ON THE PC
-CAMERA_WIDTH = 1280        # camera resolution (width) [???]
-CAMERA_HEIGHT = 720        # camera resolution (height) [???]
+CAMERA_WIDTH = 1280        # camera resolution (width) [pixels]
+CAMERA_HEIGHT = 720        # camera resolution (height) [pixels]
 
 SNAPSHOT_PERIOD = 0.2     # time difference between 2 updates [s]
 CALIBRATION_FRAMES = 10    # number of frames with 4 QR codes in order to confirm the calibration
@@ -41,11 +41,8 @@ HEADING_LENGTH = 15        # arrow length for the Thymio's direction
 HEADING_OFFSET = -np.pi / 2 # arrow angular position for the Thymio's direction, counterclockwise is considered as negative and clockwise is considered as positive, where 0° is the angular orientation of the displayed direction vector
 
 WINDOW_CAMERA = "Thymio - Camera Live" # window name for the camera visual
-WINDOW_MAP = "Thymio - Map"            # window name for the camera visual with planned path
 
-# Corners of the rectified map, in map pixels (TL, TR, BR, BL)
-
-# Corners positions, defined as in map pixels (TL, TR, BR, BL). TL = top left, TR = top right
+# Corners positions, defined as in map pixels (TL, TR, BR, BL). TL = top left, TR = top right, BR = bottom right, BL = bottom left.
 MAP_CORNERS = np.array([
     [0, 0],
     [MAP_WIDTH - 1, 0],
@@ -57,6 +54,8 @@ MAP_CORNERS = np.array([
 # =============================================================================
 # Camera calibration
 # Calibration is only done once at the beginning of the entire program or if the user presses the button "q". The live camera waits to have the 4 QR codes recognized and then the windows disappears. From the defined QR codes positions, one rectifies the visual in order to have a rectangular image using the rectify_image() in the Vision.py file. The rectification process defines the homography H from the 4 map corners and is computed for every frame. Hence, H displays the rectified map and H_inv draws on the live camera.
+
+# Reason of this process: initially we decided to always calibrate the camera for each iteration in case the camera would be moving for any reason. The objective was to ensure an entire reliability and repetability of the system. However, one considered that this type issue was not happening a lot and it was mainly slowing the computations, so we decided to only calibrate at the beginning and ensure that the camera doesn't move anymore.
 # =============================================================================
 
 
@@ -127,6 +126,9 @@ def calibrate_camera(cap):
 #    error: ValueError message given by fetch_status_cv()
 #    obstacles: detected obstacles, list of (cx, cy, x, y, w, h) in map pixels (centre + bounding box)
 #    kalman, nav (optional, set by main.ipynb): camera share in the Kalman correction, "Global" / "Local" navigation
+
+
+# Reason of this process: As the system is constantly evolving, one decided to constantly track state parameters that would influence the path planning. The aim of this iterative process is to ensure that since a change is applied, the path planning reacts fast and adapts to the new environment. For that, one considered the initial position (defined by the red and green points), the final position(defined by the blue point) and the obstacles (defined by the black shapes on our environment).
 # =============================================================================
 
 def take_snapshot(frame):
@@ -144,7 +146,8 @@ def take_snapshot(frame):
 # =============================================================================
 # Data display
 # Camera window: live visual camera with calibrated area, the Thymio point and heading, the final point and the planned path projected with H_inv
-# Map window: rectified vision of the last snapshot
+
+# Reason of this process: the objective of this visual interface is to display the evolution of our robot in a simple way in order to analyze its behaviour. Hence, one decided to display its navigation status (global, local or kidnapping case) and the filtering ratio (between the Kalman filter and the odometry). We tried to only display the useful informations and not to overload the interface. Furthermore, the expected and used path are displayed in order to give a lcear visual of the precision of our robot.
 # =============================================================================
 
 
@@ -317,7 +320,6 @@ def run_interface():
                             # standalone test: A* recomputed at every snapshot to display it
                             state["path"] = plan_path(state["grid"], *state["thymio"], state["goal"])
                         rectified = cv2.warpPerspective(frame, H, (MAP_WIDTH, MAP_HEIGHT))
-                        #cv2.imshow(WINDOW_MAP, draw_map(rectified, state, stale)) #I hidded it juste so it is less messy with the widows open, now only the onter winwos opens
 
                     cv2.imshow(WINDOW_CAMERA, draw_camera(frame, state, H_inv, state is not None and stale))
                     # Keyboard user command
