@@ -24,7 +24,7 @@ ALPHA_TOL = math.radians(20) #tolerence for the allignment with the target goal
 
 # Trajectory parameters during avoidance
 EXTRA_TURN_ANGLE = math.radians(12)  #how much more to I turn after not sensing the obstacle
-CURVE_INNER_SPEED = 75               #less = turn faster (carvature radius smaller), more = turn slower (curvature radius bigger)
+CURVE_INNER_SPEED = 75               #less = turn faster (carvature radius smaller), more = turn slower (curvature radius bigger). Actually it control the speed differnence between the 2 motor speed
 
 #MEMORY OF LOCAL NAVIGATION
 def new_local_nav_memory():
@@ -51,19 +51,19 @@ def _angle_diff(a, b):
 
 def local_nav_step(p, mem, alpha):
 
-    front = max(p[1], p[2], p[3])
+    front = max(p[1], p[2], p[3]) #Uses the sensor reading and store it in front var. We use only, the 3 sensor on thr front and not the more left and right one, it works with only the 3 of them, so we don't need the 2 frome the side. 
 
     # OFF: wait for an obstacle
     if mem["state"] == "OFF":
 
-        if front > FRONT_THR:
+        if front > FRONT_THR: #there is an obstacle in front
             mem["side"] = (
                 "left" if (p[0] + p[1]) >= (p[3] + p[4])
                 else "right"
             )
-            mem["state"] = "TURN"
+            mem["state"] = "TURN" #next stat is turn because there in an obstacle in ahead
 
-        else:
+        else: #if not obstaclem, then nothing happens here
             return False, 0, 0
 
     side = mem["side"]
@@ -71,9 +71,9 @@ def local_nav_step(p, mem, alpha):
     # TURN: rotate until the obstacle disappears
     if mem["state"] == "TURN":
 
-        if front < FRONT_CLEAR:
-            mem["alpha_start"] = alpha
-            mem["state"] = "EXTRA"
+        if front < FRONT_CLEAR: #if nothing head 
+            mem["alpha_start"] = alpha #Saves the robot's current angle relative to the target. We use this as a reference for the additional rotation.
+            mem["state"] = "EXTRA" #next state is extra angle 
 
         else:
             return True, *_spin(side)
@@ -81,12 +81,10 @@ def local_nav_step(p, mem, alpha):
     # EXTRA: rotate an additional adjustable angle
     if mem["state"] == "EXTRA":
 
-        turned_angle = abs(
-            _angle_diff(alpha, mem["alpha_start"])
-        )
+        turned_angle = abs(_angle_diff(alpha, mem["alpha_start"]))
 
-        if turned_angle >= EXTRA_TURN_ANGLE:
-            mem["state"] = "CURVE"
+        if turned_angle >= EXTRA_TURN_ANGLE: #Checks whether the robot has completed its additional rotation.
+            mem["state"] = "CURVE" #next state is curve 
 
         else:
             return True, *_spin(side)
@@ -94,17 +92,17 @@ def local_nav_step(p, mem, alpha):
     # CURVE: follow a constant curve until aligned with target
     if mem["state"] == "CURVE":
 
-        if abs(alpha) < ALPHA_TOL:
-            mem["state"] = "OFF"
-            mem["alpha_start"] = None
-            return False, 0, 0
+        if abs(alpha) < ALPHA_TOL: #Checks if the robot's heading is close enough to the direction of the target, if so it stops local nav
+            mem["state"] = "OFF" #return to global nav since local nav is finished
+            mem["alpha_start"] = None #resets the saved angle.
+            return False, 0, 0 #the 0,0 is used to stop the motor
     
         if side == "left":
-            # Curve back to the left
+            # If the obstacle was detected on the left, the robot curves to the left.
             return True, CURVE_INNER_SPEED, SPEED
     
         else:
-            # Curve back to the right
+            #If the obstacle was detected on the right, the robot curves to the right.
             return True, SPEED, CURVE_INNER_SPEED
 
     return False, 0, 0
