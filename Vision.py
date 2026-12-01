@@ -41,7 +41,7 @@ GREY_THRESHOLD = 60        # threshold defining an obstacle color. if below this
 MIN_OBSTACLE_AREA = 40     # blobs smaller than this are noise, used to avoid considering Thymio's wheels as obstacles due to their color
 
 # Thymio's half-size in pixels: half-width 5.5 cm + 0.5 cm margin = 6 cm -> 6 * 2.56 = 15 px. Jonas : J'ai augmenté un peux (ancienne valeurs : 15)
-ROBOT_RADIUS_PX = 10
+ROBOT_RADIUS_PX = 13
 
 nest_position = []
 

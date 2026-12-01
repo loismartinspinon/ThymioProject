@@ -19,7 +19,7 @@ v_forward = 4.833            # cm/s at speed_forward
 #min_angle = np.radians(1)    # below this angle, the robot does not turn
 #min_distance = 0.5           # below this distance (cm), the point is ignored
 
-k_rho, k_alpha, k_beta = 0.6, 0.9, 0.0
+k_rho, k_alpha, k_beta = 0.6, 0.9, 0.0 #0.6/0.9
 assert k_rho > 0 and k_beta <= 0 and k_alpha - k_rho > 0
 
 v_max = 4.0

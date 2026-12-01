@@ -9,16 +9,12 @@ Initialisation (in main): state = camera pose of the first frame, P = R.copy()
 The test with the simulated robot stays in Filtering.ipynb.
 """
 
-
-# This is a test 
-
-
 #Importation 
 import math
 import numpy as np
 from math import sin, cos, atan2
 
-#Global variable 
+#Global variable NEEDS TO BE CHANGED USE THE ONE FROM BARTH 
 ROT_SPEED_TO_M_PER_S = 0.0003375  # needs to be calibrated
 WHEEL_BASE = 0.095 # needs to be calibrated
 

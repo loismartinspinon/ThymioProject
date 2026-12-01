@@ -44,7 +44,7 @@ def _angle_diff(a, b):
 
 def local_nav_step(p, mem, alpha):
 
-    front = max(p[0], p[1], p[2], p[3], p[4])
+    front = max(p[1], p[2], p[3])
 
     # OFF: wait for an obstacle
     if mem["state"] == "OFF":
