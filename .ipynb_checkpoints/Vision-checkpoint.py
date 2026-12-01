@@ -3,7 +3,7 @@ Objective: extract the data from the video in order to fetch the Thymio's positi
 
 Implementation:
 - OpenCV: used to fetch the position of the green, red and blue points, and to define the visibility graph with obstacles
-- Trajectory computation: one decided to implement a A* method. This can be done as one knows the initial and final position.
+- Trajectory computation: one decided to implement an A* method. This can be done as one knows the initial and final position.
 
 Use case:
 - File interface.py in order to display the defined status points into the interface
@@ -37,23 +37,21 @@ LOWER_GREEN, UPPER_GREEN = np.array([35, 80, 80]), np.array([90, 255, 255])
 LOWER_BLUE, UPPER_BLUE = np.array([100, 120, 30]), np.array([150, 255, 220])
 
 # Obstacles
-GREY_THRESHOLD = 60        # threshold defining an obstacle color. if below this limit, it's consider as an obstacle
-MIN_OBSTACLE_AREA = 40     # blobs smaller than this are noise, used to avoid considering Thymio's wheels as obstacles due to their color
+GREY_THRESHOLD = 60        # threshold defining an obstacle color. if below this limit, it's considered as an obstacle
+MIN_OBSTACLE_AREA = 40     # blobs area smaller than this is considered noise, used to avoid considering Thymio's wheels as obstacles due to their color
 
-# Thymio's half-size in pixels: half-width 5.5 cm + 0.5 cm margin = 6 cm -> 6 * 2.56 = 15 px. Jonas : J'ai augmenté un peux (ancienne valeurs : 15)
-ROBOT_RADIUS_PX = 13
+# Thymio's half-size in pixels: half-width 5.5 cm + 0.5 cm margin = 6 cm -> 6 * 2.56 = 15 px.
+ROBOT_RADIUS_PX = 15
 
 nest_position = []
 
-# ArUco: dictionnaire 4x4, IDs 0-3 (comme dans les PDF de l'arène)
+# ArUco's definition and detection
 ARUCO_DICT = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
 ARUCO_PARAMS = cv2.aruco.DetectorParameters()
 ARUCO_PARAMS.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX  # coins plus précis -> meilleure homographie
 ARUCO_DETECTOR = cv2.aruco.ArucoDetector(ARUCO_DICT, ARUCO_PARAMS)
 
-# ID du marqueur dans chaque coin de l'arène
-ID_TL, ID_TR, ID_BR, ID_BL = 3, 2, 1, 0
-
+# ArUco's IDs, allows us to determine each ArUco and determine the orientation of the setup environment
 def detect_aruco_markers(image):
     grey = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     corners, ids, _ = ARUCO_DETECTOR.detectMarkers(grey)
@@ -80,9 +78,10 @@ def rectify_image(image):
     found = detect_aruco_markers(image)
     missing = [i for i in (0, 1, 2, 3) if i not in found]
     if missing:
-        raise ValueError(f"ArUco markers missing: {missing}")   # garder ValueError !
+        # Text displayed on the interface when at least one ArUco is missing
+        raise ValueError(f"ArUco markers missing: {missing}")
 
-    # Coin extérieur de chaque marqueur = son coin le plus éloigné du centre de l'arène
+    # ArUco's corners standing the most at the outside of the setup environment
     centre = np.mean([found[i].mean(axis=0) for i in found], axis=0)
     def outer(i):
         c = found[i]
@@ -130,7 +129,6 @@ def find_position(mask):
     if not valid_contours:
         return None
 
-    # NEEDS TO BE DEFINED
     M = cv2.moments(max(valid_contours, key=cv2.contourArea))
     if M["m00"] == 0:
         return None
@@ -175,7 +173,7 @@ def obstacle_positions(obstacle_mask):
     return [(*centroids[k], *stats[k, :4]) for k in range(1, n_labels)]
 
 
-# Visibility graph definition
+# Visibility graph considering the robot margin in order to avoid slightly touching the obstacles
 def occupancy_grid_from(obstacle_mask):
     # Add a margin to the obstacles in order to consider the half-width of the Thymio
     kernel_size = 2 * ROBOT_RADIUS_PX + 1
@@ -219,7 +217,6 @@ def a_star(grid, start, goal):
     closed = set()
 
     # Since open_set is defined, repeats this process
-    # PRECISE DESCRIPTION OF A* METHOD
     while open_set:
         _, g, current = heapq.heappop(open_set)
 
