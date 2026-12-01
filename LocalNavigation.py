@@ -11,25 +11,32 @@ During this movement, it continuously checks its heading relative to the final t
 
 import math
 
-SPEED = 150
-TURN_SPEED = 100
+#Mouvement parameters
+SPEED = 150        #speed forward
+TURN_SPEED = 100   #turning speed
 
-FRONT_THR = 800  #Threshold above which it is considered to be an ostacle
-FRONT_CLEAR = 300 #Threshold aduner which the sensor consider there is not an ostacle
+#Sensor parameters
+FRONT_THR = 800    #Threshold above which it is considered to be an ostacle
+FRONT_CLEAR = 300  #Threshold aduner which the sensor consider there is not an ostacle
 
+#angle parameter
 ALPHA_TOL = math.radians(20) #tolerence for the allignment with the target goal
 
-# Parameters to tune
+# Trajectory parameters during avoidance
 EXTRA_TURN_ANGLE = math.radians(12)  #how much more to I turn after not sensing the obstacle
-CURVE_INNER_SPEED = 75  #less = turn faster (carvature radius smaller), more = turn slower (curvature radius bigger)
+CURVE_INNER_SPEED = 75               #less = turn faster (carvature radius smaller), more = turn slower (curvature radius bigger)
 
-
+#MEMORY OF LOCAL NAVIGATION
 def new_local_nav_memory():
     return {
         "state": "OFF",
         "side": None,
         "alpha_start": None
     }
+
+#"state": "OFF"	Local navigation is initially inactive.
+#"side": None	No obstacle avoidance direction has been chosen yet (left or right).
+#"alpha_start": None	No starting angle has been recorded yet.
 
 
 def _spin(side):
