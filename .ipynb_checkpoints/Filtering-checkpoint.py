@@ -9,6 +9,7 @@ Filtering: estimation of the Thymio pose (x, y, theta).
 #Importation 
 import math
 import numpy as np
+# @ is the matrix multiplication, .T is the transpose, * multiplies elements one by one (element-wise multiplication), and + is the addition
 from math import sin, cos, atan2
 
 #Global variable addapted form barth values in the motion controleur files 
@@ -19,10 +20,10 @@ WHEEL_BASE = 0.111
 
 
 # constants, to tune
-SIGMA_D2 = 5e-3      # Amount of uncertainty added per meter travelled (position)
-SIGMA_TH2 = 5e-3     # Amount of uncertainty added per radian turned (angle)
+SIGMA_D2 = 0.000146      # Amount of uncertainty added per meter travelled (position)
+SIGMA_TH2 = 0.00362     # Amount of uncertainty added per radian turned (angle)
 Q_MIN = 1e-5         # Minimum uncertainty added at each prediction step
-R = np.diag([2.5e-5, 2.5e-5, 3e-3])  # Camera measurement variance: 5 mm standard deviation in X and Y, and about 3.14 degrees in theta
+R = np.diag([0, 9.68e-07, 3.07e-05])  # Camera measurement variance: 5 mm standard deviation in X and Y, and about 3.14 degrees in theta
 H = np.eye(3)        # Measurement matrix: the camera directly measures X, Y and theta
 
 
