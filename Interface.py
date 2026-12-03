@@ -168,34 +168,35 @@ def heading_point(state):
 def status_lines(state, stale):
     # Text lines (text, color) shown on the camera window
     lines = []
-    # case of Thymio's position defined
-    """
-    if state["thymio"] is not None:
-        x, y = state["thymio"]
-        lines.append((f"Position: ({x:.1f}, {y:.1f}) px", (0, 255, 0)))
-        lines.append((f"Theta: {np.degrees(state['theta']):.1f} deg", (0, 255, 0)))
-        lines.append((f"Next position: {state['next']}", (0, 255, 255)))
-    """
+
     # Kalman: share of the camera vs the odometry in the correction (given by main.ipynb)
     if state.get("kalman") is not None:
         w_pos, w_th = state["kalman"]
         lines.append((f"Kalman: camera {100 * w_pos:.0f}% / odometry {100 * (1 - w_pos):.0f}% (theta: camera {100 * w_th:.0f}%)", (255, 255, 0)))
-    # Navigation mode used for the last move (given by main.ipynb)
+
+    # Full covariance matrix P, converted to cm and degrees for readability
+    if state.get("P") is not None:
+        S = np.diag([100, 100, 180 / np.pi])
+        P_disp = S @ np.asarray(state["P"]) @ S.T
+        lines.append(("P (x,y in cm, theta in deg):", (255, 255, 0)))
+        for row in P_disp:
+            lines.append(("  " + "  ".join(f"{v:8.2f}" for v in row), (255, 255, 0)))
+
+    # Navigation mode used for the last move (given by main.ipynb): GLOBAL / LOCAL / KIDNAPPING
     if state.get("nav") is not None:
-        lines.append((f"Navigation: {state['nav']}", (255, 255, 0)))
-    # Obstacles detected by the camera (centre in map pixels)
-    """for i, o in enumerate(state.get("obstacles") or []):
-        lines.append((f"Obstacle {i + 1}: ({o[0]:.1f}, {o[1]:.1f}) px", (255, 0, 255)))
-    """
-    # TO BE DEFINED
+        color = (0, 0, 255) if state["nav"] == "KIDNAPPING" else (255, 255, 0)
+        lines.append((f"Navigation: {state['nav']}", color))
+
+    # Last known position shown when the camera lost the Thymio
     if stale:
         lines.append(("Last known position (not updated)", (0, 0, 255)))
-    # case where status is defined as "error"
+
+    # Error given by fetch_status_cv(), or no planned path (not shown while kidnapped)
     if state["error"] is not None:
         lines.append((state["error"], (0, 0, 255)))
-    # case where no planned path or Thymio's position is defined
-    elif state["path"] is None and state["thymio"] is not None:
+    elif state["path"] is None and state["thymio"] is not None and state.get("nav") != "KIDNAPPING":
         lines.append(("No path found", (0, 0, 255)))
+
     return lines
 
 # TO BE EXPLAINED

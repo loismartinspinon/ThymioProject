@@ -9,7 +9,6 @@ Filtering: estimation of the Thymio pose (x, y, theta).
 #Importation 
 import math
 import numpy as np
-# @ is the matrix multiplication, .T is the transpose, * multiplies elements one by one (element-wise multiplication), and + is the addition
 from math import sin, cos, atan2
 
 #Global variable addapted form barth values in the motion controleur files 

@@ -51,6 +51,12 @@ ARUCO_PARAMS = cv2.aruco.DetectorParameters()
 ARUCO_PARAMS.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX  # coins plus précis -> meilleure homographie
 ARUCO_DETECTOR = cv2.aruco.ArucoDetector(ARUCO_DICT, ARUCO_PARAMS)
 
+# ArUco marker IDs corresponding to the arena corners
+ID_TL = 3  # Top-left
+ID_TR = 2  # Top-right
+ID_BR = 1  # Bottom-right
+ID_BL = 0  # Bottom-left
+
 # ArUco's IDs, allows us to determine each ArUco and determine the orientation of the setup environment
 def detect_aruco_markers(image):
     grey = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
