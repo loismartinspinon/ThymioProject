@@ -25,8 +25,6 @@ import heapq
 # =============================================================================
 
 # Size of the rectified map in pixels
-# Arena 100 x 84.375 cm (3 x 3 A3 tiles, outer corners of the ArUco markers) -> 2.56 px/cm on both axes
-# (previous arena: 100 x 56.25 cm, 16:9 -> 256 x 144)
 MAP_WIDTH = 128
 MAP_HEIGHT = 108
 
@@ -40,7 +38,7 @@ LOWER_BLUE, UPPER_BLUE = np.array([100, 120, 30]), np.array([150, 255, 220])
 GREY_THRESHOLD = 60        # threshold defining an obstacle color. if below this limit, it's considered as an obstacle
 MIN_OBSTACLE_AREA = 40     # blobs area smaller than this is considered noise, used to avoid considering Thymio's wheels as obstacles due to their color
 
-# Thymio's half-size in pixels: half-width 5.5 cm + 0.5 cm margin = 6 cm -> 6 * 2.56 = 15 px.
+# Thymio's half-size in pixels
 ROBOT_RADIUS_PX = 15
 
 nest_position = []
@@ -196,7 +194,6 @@ def occupancy_grid_from(obstacle_mask):
 
 
 # Heuristic function defined with octile distance
-# DO WE REALLY WANT TO USE THIS NORM?
 def heuristic(a, b):
     dy, dx = abs(a[0] - b[0]), abs(a[1] - b[1])
     return (dx + dy) + (np.sqrt(2) - 2) * min(dx, dy)

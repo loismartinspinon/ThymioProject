@@ -199,7 +199,6 @@ def status_lines(state, stale):
 
     return lines
 
-# TO BE EXPLAINED
 def draw_camera(frame, state, H_inv, stale, actual_path=None):
     # Calibrated area
     area = project_points(MAP_CORNERS, H_inv).astype(np.int32)
@@ -248,7 +247,6 @@ def draw_camera(frame, state, H_inv, stale, actual_path=None):
 
     return frame
 
-# TO BE EXPLAINED
 def draw_map(rectified, state, stale):
     s = MAP_SCALE
     img = cv2.resize(rectified, (MAP_WIDTH * s, MAP_HEIGHT * s), interpolation=cv2.INTER_NEAREST)
@@ -278,7 +276,7 @@ def draw_map(rectified, state, stale):
     return img
 
 # =============================================================================
-# Stepd followed:
+# Steps followed:
 #    1. Camera turned on and calibration with 4 QR codes
 #    2. Every SNAPSHOT_PERIOD seconds, status is fetched with fetch_status_cv()
 #    3. Live camera displayed  with last know position
@@ -381,6 +379,5 @@ def run_interface():
             cv2.destroyAllWindows()
             print("Camera closed.")
 
-# TO BE DESCRIBED
 if __name__ == "__main__":
     run_interface()
