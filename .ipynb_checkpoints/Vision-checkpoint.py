@@ -46,7 +46,7 @@ nest_position = []
 # ArUco's definition and detection
 ARUCO_DICT = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
 ARUCO_PARAMS = cv2.aruco.DetectorParameters()
-ARUCO_PARAMS.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX  # coins plus précis -> meilleure homographie
+ARUCO_PARAMS.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
 ARUCO_DETECTOR = cv2.aruco.ArucoDetector(ARUCO_DICT, ARUCO_PARAMS)
 
 # ArUco marker IDs corresponding to the arena corners
@@ -61,7 +61,6 @@ def detect_aruco_markers(image):
     corners, ids, _ = ARUCO_DETECTOR.detectMarkers(grey)
     if ids is None:
         return {}
-    # {id: tableau (4, 2) des coins du marqueur}, en ignorant les IDs inconnus
     return {int(i): c.reshape(4, 2) for c, i in zip(corners, ids.flatten()) if int(i) in (0, 1, 2, 3)}
 
 
@@ -77,7 +76,7 @@ def order_corners(p):
     ], dtype=np.float32)
 
 
-# 
+ 
 def rectify_image(image):
     found = detect_aruco_markers(image)
     missing = [i for i in (0, 1, 2, 3) if i not in found]
@@ -111,7 +110,6 @@ def color_masks(rectified_image):
     # frame image converted into the color system
     hsv = cv2.cvtColor(rectified_image, cv2.COLOR_BGR2HSV)
     
-    #WHY IS THAT DONE LIKE THAT? DIFFERENT FROM OTHER ONES
     mask_red = cv2.bitwise_or(
         cv2.inRange(hsv, LOWER_RED1, UPPER_RED1),
         cv2.inRange(hsv, LOWER_RED2, UPPER_RED2)
