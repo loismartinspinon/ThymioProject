@@ -128,21 +128,9 @@ def kalman(state, P, speed_left, speed_right, dt, camera_pose):
 
     # Return the corrected pose and its uncertainty
     return state_new, P_new
-"""
-Explenation of the covariance matrix P: 
 
-P = [P_xx, P_xy, P_xtheta
-    P_yx, P_yy, P_ytheta
-    P_thetax, P_thetay, P_thetatheta]
-
-Let's take P[0,2], the covariance between X and θ. It tells us whether errors in the estimated X position tend to be related to errors in the estimated orientation.
-- Positive covariance: errors in X and θ tend to vary in the same direction.
-- Negative covariance: errors in X and θ tend to vary in opposite directions.
-- Zero covariance: no linear relationship between their errors.
-"""
 
 # Share of the camera in the next Kalman correction (Kalman gain K): 1 = camera only, 0 = odometry only.
-# The camera updates in main are done with dt = 0 (no motion), so P_pred = P + Q_MIN.
 # Returns (position x/y, theta)
 def camera_weight(P):
     P_pred = P + Q_MIN * np.eye(3)
