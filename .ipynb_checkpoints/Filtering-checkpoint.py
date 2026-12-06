@@ -22,7 +22,7 @@ WHEEL_BASE = 0.1059
 SIGMA_D2 = 8.93e-06      # Amount of uncertainty added per meter travelled (position)
 SIGMA_TH2 = 0.000356     # Amount of uncertainty added per radian turned (angle)
 Q_MIN = 1e-8         # Minimum uncertainty added at each prediction step
-R = np.diag([3.79e-07, 1.85e-07, 0.000161])  # Camera measurement variance: 5 mm standard deviation in X and Y, and about 3.14 degrees in theta
+R = np.diag([3.79e-07, 1.85e-07, 0.000161])  # Camera measurement variance
 H = np.eye(3)        # Measurement matrix: the camera directly measures X, Y and theta
 
 
