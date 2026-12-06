@@ -13,17 +13,16 @@ import numpy as np
 from math import sin, cos, atan2
 
 #Global variable addapted form barth values in the motion controleur files 
-ROT_SPEED_TO_M_PER_S = 0.0003222  
-# ROT_SPEED_TO_M_PER_S = (4.833 / 150) / 100 (cm/s to m/s), where 4.833 is 'v_forward = 4.833 cm/s at speed_forward' and the 150 is from speed_forward = 150, from motion controler file
-WHEEL_BASE = 0.111                
-# WHEEL_BASE = 2 * (11.1 / 2) / 100 (half wheelbase to full distance, cm to m), where 11.1 is l = 11.1 / 2 from motion controler file
+ROT_SPEED_TO_M_PER_S = 0.0003782  
+# ROT_SPEED_TO_M_PER_S = (5.673 / 150) / 100 (cm/s to m/s), where 5.673 is 'v_forward = 4.833 cm/s at speed_forward' and the 150 is from speed_forward = 150, from motion controler file
+WHEEL_BASE = 0.1059                
 
 
 # constants, to tune
-SIGMA_D2 = 0.000245      # Amount of uncertainty added per meter travelled (position)
-SIGMA_TH2 = 0.00334     # Amount of uncertainty added per radian turned (angle)
-Q_MIN = 1e-5         # Minimum uncertainty added at each prediction step
-R = np.diag([1.86e-07, 1.11e-06, 0.000579])  # Camera measurement variance: 5 mm standard deviation in X and Y, and about 3.14 degrees in theta
+SIGMA_D2 = 8.93e-06      # Amount of uncertainty added per meter travelled (position)
+SIGMA_TH2 = 0.000356     # Amount of uncertainty added per radian turned (angle)
+Q_MIN = 1e-8         # Minimum uncertainty added at each prediction step
+R = np.diag([3.79e-07, 1.85e-07, 0.000161])  # Camera measurement variance: 5 mm standard deviation in X and Y, and about 3.14 degrees in theta
 H = np.eye(3)        # Measurement matrix: the camera directly measures X, Y and theta
 
 

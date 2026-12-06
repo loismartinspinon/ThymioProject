@@ -13,7 +13,7 @@ from Filtering import wrap_to_pi   # angle brought back into ]-pi, pi] (replaces
 # =============================================================================
 
 speed_forward = 150
-v_forward = 4.833            # cm/s at speed_forward
+v_forward = 5.673            # cm/s at speed_forward
 
 k_rho, k_alpha, k_beta = 0.6, 0.9, 0.0 #0.6/0.9
 assert k_rho > 0 and k_beta <= 0 and k_alpha - k_rho > 0
