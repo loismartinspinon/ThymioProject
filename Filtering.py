@@ -50,8 +50,6 @@ def odometry(rot_speed_left_motor, rot_speed_right_motor, X_position, Y_position
 
     return X_new, Y_new, angle_new # return the odometry prediction
 
-
-
 """
 Kalman variable : 
 state	Current estimated position and orientation (X, Y, θ).
@@ -97,8 +95,7 @@ def kalman(state, P, speed_left, speed_right, dt, camera_pose):
     # Update the uncertainty of the predicted pose using F and Q
     P_pred = F @ P @ F.T + Q
 
-    # If no camera measurement is available, keep the odometry prediction
-    # and its updated uncertainty
+    # If no camera measurement is available, keep the odometry prediction and its updated uncertainty
     if camera_pose is None:
         return state_pred, P_pred
 
