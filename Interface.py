@@ -28,7 +28,7 @@ from Vision import MAP_WIDTH, MAP_HEIGHT, rectify_image, fetch_status_cv, plan_p
 # Parameters
 # =============================================================================
 
-CAMERA_INDEX = 0          # index of the camera given to cv2.VideoCapture TO CHANGE IF 2 THERE IS AN INBUILT CAMERA ON THE PC
+CAMERA_INDEX = 0          # index of the camera given to cv2.VideoCapture
 CAMERA_WIDTH = 1280        # camera resolution (width) [pixels]
 CAMERA_HEIGHT = 720        # camera resolution (height) [pixels]
 
@@ -219,7 +219,7 @@ def draw_camera(frame, state, H_inv, stale, actual_path=None):
         cv2.arrowedLine(frame, to_int(thymio), to_int(head), color, 2, tipLength=0.3)
         cv2.circle(frame, to_int(thymio), 8, color, -1)
 
-    # Draw the planned path (A*)
+    # Draw the planned path
     if state["path"] is not None:
         path = project_points(state["path"], H_inv).astype(np.int32)
         cv2.polylines(frame, [path], False, (0, 255, 255), 2)
@@ -332,7 +332,7 @@ def run_interface():
                         last_snapshot = now
                         state = take_snapshot(frame)
                         stale = state["thymio"] is None
-                        # TO BE DEFINED
+                        
                         if stale and last_pose is not None:
                             # Keep displaying the last known position
                             state["thymio"], state["theta"] = last_pose[:2], last_pose[2]
